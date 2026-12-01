@@ -92,5 +92,42 @@ Refer to `backend/.env.example` for all required environment variables:
 
 ---
 
+## 🚢 Deployment
+
+### Backend on Render
+
+This repo includes a `render.yaml` blueprint for the Django backend.
+
+1. Push the repository to GitHub.
+2. In Render, create a new **Blueprint** service from the repo (or create a Web Service manually).
+3. Render settings (if configuring manually):
+   - **Root Directory:** `backend`
+   - **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+   - **Start Command:** `python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
+4. Set required environment variables:
+   - `SECRET_KEY` - strong random secret
+   - `DEBUG=False`
+   - `ALLOWED_HOSTS=<your-backend>.onrender.com`
+   - `CORS_ALLOWED_ORIGINS=https://<your-frontend>.vercel.app`
+   - `CSRF_TRUSTED_ORIGINS=https://<your-frontend>.vercel.app,https://<your-backend>.onrender.com`
+   - `MONGODB_URI`, `MONGO_DB_NAME`
+   - `GEMINI_API_KEY`, `GROQ_API_KEY`
+   - Optional but recommended: `DATABASE_URL` for a managed Postgres database
+
+> **Note:** The default Django DB is SQLite. On Render, SQLite data is ephemeral and will reset on redeploys/restarts. Use `DATABASE_URL` with Render Postgres for persistent Django auth/session data.
+
+### Frontend on Vercel
+
+The frontend includes `frontend/vercel.json` for SPA routing.
+
+1. In Vercel, import the same GitHub repository.
+2. Set **Root Directory** to `frontend`.
+3. Vercel should detect Vite automatically:
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+4. Add environment variable:
+   - `VITE_API_URL=https://<your-backend>.onrender.com/api`
+5. Deploy. After deployment, update backend `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` with the Vercel URL.
+
 ## 📄 License
 This project is open-source and available under the MIT License.
