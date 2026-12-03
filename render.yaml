@@ -13,11 +13,11 @@ services:
       - key: PYTHON_VERSION
         value: "3.12.3"
       - key: ALLOWED_HOSTS
-        sync: false
+        value: placement-preparation-platform-wczm.onrender.com,localhost,127.0.0.1
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: https://prepnexus-mdm.vercel.app
       - key: CSRF_TRUSTED_ORIGINS
-        sync: false
+        value: https://prepnexus-mdm.vercel.app,https://placement-preparation-platform-wczm.onrender.com
       - key: MONGODB_URI
         sync: false
       - key: MONGO_DB_NAME
